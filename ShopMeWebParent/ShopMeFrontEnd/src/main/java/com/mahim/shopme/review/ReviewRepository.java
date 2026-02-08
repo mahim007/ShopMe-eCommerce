@@ -20,9 +20,13 @@ public interface ReviewRepository extends PagingAndSortingRepository<Review, Int
     @Query("select r from Review r where r.customer.email = :customerEmail")
     List<Review> getReviewsByCustomerEmail(String customerEmail);
 
-    @Query("select r from Review r where r.comment like %:keyword% or r.headline like %:keyword% and r.customer.email like %:customerEmail%")
+    @Query("select r from Review r where concat(r.comment, ' ', r.headline, ' ', r.product.name) like %:keyword%" +
+            " and r.customer.email like %:customerEmail%")
     Page<Review> searchAllReviews(String keyword, String customerEmail, Pageable pageable);
 
     @Query("select r from Review r where r.product.alias = :alias")
     Page<Review> findAllByProductId(String alias, Pageable pageRequest);
+
+    @Query("select count(r) from Review r where r.customer.id = :customerId and r.product.id = :productId")
+    Long countByCustomerAndProductId(Integer customerId, Integer productId);
 }

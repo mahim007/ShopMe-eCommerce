@@ -2,9 +2,11 @@ package com.mahim.shopme.order;
 
 import com.mahim.shopme.common.entity.Customer;
 import com.mahim.shopme.common.entity.Order;
+import com.mahim.shopme.common.entity.Product;
 import com.mahim.shopme.common.exception.CustomerNotFoundException;
 import com.mahim.shopme.common.exception.OrderNotFoundException;
 import com.mahim.shopme.customer.CustomerService;
+import com.mahim.shopme.review.ReviewService;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,10 +26,12 @@ import static com.mahim.shopme.product.ProductService.PRODUCTS_PER_PAGE;
 public class OrderController {
     private final OrderService orderService;
     private final CustomerService customerService;
+    private final ReviewService reviewService;
 
-    public OrderController(OrderService orderService, CustomerService customerService) {
+    public OrderController(OrderService orderService, CustomerService customerService, ReviewService reviewService) {
         this.orderService = orderService;
         this.customerService = customerService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("")
@@ -74,6 +78,9 @@ public class OrderController {
         try {
             Customer customer = customerService.getAuthenticatedCustomer(request);
             Order order = orderService.getOrder(orderId, customer);
+            setProductReviewableStatus(customer, order);
+
+
             model.addAttribute("order", order);
             model.addAttribute("showLessInfo", false);
             return "order/order_details_modal";
@@ -84,5 +91,18 @@ public class OrderController {
         }
 
         return listFirstPage(model, request);
+    }
+
+    private void setProductReviewableStatus(Customer customer, Order order) {
+        order.getOrderDetails().forEach(detail -> {
+            Product product = detail.getProduct();
+            boolean reviewd = reviewService.didCustomerReviewProduct(customer, product.getId());
+            product.setReviewedByCustomer(reviewd);
+
+            if (!reviewd) {
+                boolean canReview = reviewService.canCustomerReviewProduct(customer, product.getId());
+                product.setCustomerCanReview(canReview);
+            }
+        });
     }
 }

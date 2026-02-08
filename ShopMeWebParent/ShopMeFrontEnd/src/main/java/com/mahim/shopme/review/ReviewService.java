@@ -1,7 +1,10 @@
 package com.mahim.shopme.review;
 
+import com.mahim.shopme.common.entity.Customer;
 import com.mahim.shopme.common.entity.Review;
+import com.mahim.shopme.common.enums.OrderStatus;
 import com.mahim.shopme.common.exception.ReviewNotFoundException;
+import com.mahim.shopme.order.OrderDetailsRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,9 +19,11 @@ import java.util.Optional;
 public class ReviewService {
     public static final int REVIEWS_PER_PAGE = 10;
     private final ReviewRepository reviewRepository;
+    private final OrderDetailsRepository orderDetailsRepository;
 
-    public ReviewService(ReviewRepository reviewRepository) {
+    public ReviewService(ReviewRepository reviewRepository, OrderDetailsRepository orderDetailsRepository) {
         this.reviewRepository = reviewRepository;
+        this.orderDetailsRepository = orderDetailsRepository;
     }
 
     public Review getReviewByProductAndCustomerEmail(Integer productId, String customerEmail) {
@@ -56,5 +61,15 @@ public class ReviewService {
         Optional<Review> reviewOptional = reviewRepository.findById(id);
         if (reviewOptional.isEmpty()) throw new ReviewNotFoundException("Review with id: " + id + " not found.");
         return reviewOptional.get();
+    }
+
+    public boolean didCustomerReviewProduct(Customer customer, Integer productId) {
+        Long count = reviewRepository.countByCustomerAndProductId(customer.getId(), productId);
+        return count > 0;
+    }
+
+    public boolean canCustomerReviewProduct(Customer customer, Integer productId) {
+        Long count = orderDetailsRepository.countByProductAndCustomerAndOrderStatus(productId, customer.getId(), OrderStatus.DELIVERED);
+        return count > 0;
     }
 }

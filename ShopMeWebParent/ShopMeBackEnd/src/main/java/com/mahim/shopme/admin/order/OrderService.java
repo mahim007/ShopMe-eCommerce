@@ -17,7 +17,7 @@ import java.util.Optional;
 @Transactional
 public class OrderService {
 
-    public static  final int ORDERS_PER_PAGE = 10;
+    public static  final int ORDERS_PER_PAGE = 20;
 
     private final OrderRepository orderRepository;
 

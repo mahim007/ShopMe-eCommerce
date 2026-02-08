@@ -70,6 +70,12 @@ public class Product extends ParentEntity {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductDetail> details = new HashSet<>();
 
+    @Transient
+    private boolean customerCanReview;
+
+    @Transient
+    private boolean reviewedByCustomer;
+
     public Product(Integer id) {
         this.id = id;
     }
