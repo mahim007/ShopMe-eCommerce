@@ -76,3 +76,11 @@
 .star.filled {
     color: gold;
 }
+
+.reviewed {
+    color: green;
+}
+
+.already-reviewed {
+    color: #2c9b9d;
+}

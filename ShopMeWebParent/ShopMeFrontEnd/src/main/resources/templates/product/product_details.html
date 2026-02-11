@@ -87,6 +87,14 @@
                 <th:block th:if="${product.reviewCount == 0}">
                     <div><h3>No customer reviews yet!</h3></div>
                 </th:block>
+                <th:block>
+                    <div class="mt-2 mb-4" th:if="${reviewed}">
+                        <p class="reviewed">You already reviewed this product</p>
+                    </div>
+                    <div class="mt-2 mb-4 d-flex gap-2" th:if="${!reviewed && canReview}">
+                        <p class="icon-lightblue">You purchased and got this product.</p><a th:href="@{'/reviews/product/' + ${product.alias} + '/new' }">Write your review now</a>
+                    </div>
+                </th:block>
                 <th:block th:each="review : ${reviews}">
                     <div class="ps-4 pe-4 pb-4">
                         <div>

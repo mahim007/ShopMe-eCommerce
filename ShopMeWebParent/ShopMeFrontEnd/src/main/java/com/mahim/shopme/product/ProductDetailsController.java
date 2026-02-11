@@ -2,9 +2,12 @@ package com.mahim.shopme.product;
 
 import com.mahim.shopme.category.CategoryService;
 import com.mahim.shopme.common.entity.Category;
+import com.mahim.shopme.common.entity.Customer;
 import com.mahim.shopme.common.entity.Product;
 import com.mahim.shopme.common.entity.Review;
+import com.mahim.shopme.common.exception.CustomerNotFoundException;
 import com.mahim.shopme.common.exception.ProductNotFoundException;
+import com.mahim.shopme.customer.CustomerService;
 import com.mahim.shopme.review.ReviewService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @Controller
@@ -22,16 +26,20 @@ public class ProductDetailsController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final ReviewService reviewService;
+    private final CustomerService customerService;
 
-    public ProductDetailsController(ProductService productService, CategoryService categoryService, ReviewService reviewService) {
+    public ProductDetailsController(ProductService productService, CategoryService categoryService,
+                                    ReviewService reviewService, CustomerService customerService) {
         this.productService = productService;
         this.categoryService = categoryService;
         this.reviewService = reviewService;
+        this.customerService = customerService;
     }
 
     @GetMapping("/{product_alias}")
-    public String viewProductDetails(@PathVariable(name = "product_alias") String alias, Model model) {
+    public String viewProductDetails(@PathVariable(name = "product_alias") String alias, HttpServletRequest request, Model model) {
         try {
+            Customer customer = customerService.getAuthenticatedCustomer(request);
             Product product = productService.getProduct(alias);
             List<Category> categoryParents = categoryService.getCategoryParents(product.getCategory());
             List<Review> reviews = reviewService.getReviewsByProductId(product.getId())
@@ -39,13 +47,18 @@ public class ProductDetailsController {
                     .limit(3)
                     .toList();
 
+            boolean reviewed = reviewService.didCustomerReviewProduct(customer, product.getId());
+            boolean canReview = reviewService.canCustomerReviewProduct(customer, product.getId());
+
             model.addAttribute("pageTitle", product.getShortName());
             model.addAttribute("product", product);
             model.addAttribute("listCategoryParents", categoryParents);
             model.addAttribute("reviews", reviews);
+            model.addAttribute("reviewed", reviewed);
+            model.addAttribute("canReview", canReview);
 
             return "product/product_details";
-        } catch (ProductNotFoundException e) {
+        } catch (ProductNotFoundException | CustomerNotFoundException e) {
             return "error/404";
         }
     }
