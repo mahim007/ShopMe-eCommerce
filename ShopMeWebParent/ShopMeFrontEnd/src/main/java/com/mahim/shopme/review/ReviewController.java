@@ -101,12 +101,20 @@ public class ReviewController {
                        RedirectAttributes ra) {
         try {
             Customer customer = customerService.getAuthenticatedCustomer(request);
-            review.setCustomer(customer);
-
             Product product = productService.getProduct(productAlias);
-            review.setProduct(product);
 
-            reviewService.save(review);
+            boolean reviewed = reviewService.didCustomerReviewProduct(customer, product.getId());
+            if (!reviewed) {
+                if (reviewService.canCustomerReviewProduct(customer, product.getId())) {
+                    review.setCustomer(customer);
+                    review.setProduct(product);
+                    reviewService.save(review);
+                } else {
+                    ra.addFlashAttribute("exceptionMessage", "You can not review this product.");
+                }
+            } else {
+                ra.addFlashAttribute("exceptionMessage", "You can not review this product.");
+            }
         } catch (CustomerNotFoundException e) {
             return "redirect:/login";
         } catch (ProductNotFoundException e) {

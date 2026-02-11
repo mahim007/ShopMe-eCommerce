@@ -3,6 +3,7 @@ package com.mahim.shopme.review;
 import com.mahim.shopme.common.entity.Review;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
@@ -29,4 +30,10 @@ public interface ReviewRepository extends PagingAndSortingRepository<Review, Int
 
     @Query("select count(r) from Review r where r.customer.id = :customerId and r.product.id = :productId")
     Long countByCustomerAndProductId(Integer customerId, Integer productId);
+
+    @Modifying
+    @Query("UPDATE Product p SET p.reviewCount = COALESCE((SELECT COUNT (r.id) FROM Review r WHERE r.product.id = :productId), 0) , " +
+            "p.averageRating = COALESCE((SELECT AVG(r.rating) FROM Review r WHERE r.product.id = :productId), 0.0) " +
+            "WHERE p.id = :productId")
+    void updateReviewCountAndAverageRating(Integer productId);
 }

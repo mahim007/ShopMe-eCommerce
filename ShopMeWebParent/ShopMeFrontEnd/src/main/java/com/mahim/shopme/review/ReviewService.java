@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import javax.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -48,9 +49,12 @@ public class ReviewService {
         return reviewRepository.searchAllReviews(keyword, customerEmail, pageRequest);
     }
 
+    @Transactional
     public Review save(Review review) {
         review.setReviewTime(new Date());
-        return reviewRepository.save(review);
+        Review saved = reviewRepository.save(review);
+        updateReviewCountAndRatingAvg(review.getProduct().getId());
+        return saved;
     }
 
     public Review getReviewById(Integer id) {
@@ -71,5 +75,9 @@ public class ReviewService {
     public boolean canCustomerReviewProduct(Customer customer, Integer productId) {
         Long count = orderDetailsRepository.countByProductAndCustomerAndOrderStatus(productId, customer.getId(), OrderStatus.DELIVERED);
         return count > 0;
+    }
+
+    public void updateReviewCountAndRatingAvg(Integer productId) {
+        reviewRepository.updateReviewCountAndAverageRating(productId);
     }
 }
