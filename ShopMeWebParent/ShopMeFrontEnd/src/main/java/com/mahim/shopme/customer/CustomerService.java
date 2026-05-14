@@ -160,6 +160,7 @@ public class CustomerService {
         customerRepository.save(customer);
     }
 
+    // use this where the user must be coming from an authenticated users a.k.a gated page
     public Customer getAuthenticatedCustomer(HttpServletRequest request) throws CustomerNotFoundException {
         String email = EmailUtils.getEmailFromAuthenticatedCustomer(request);
         if (email == null) {
@@ -172,5 +173,16 @@ public class CustomerService {
         } else {
             throw new CustomerNotFoundException("Customer not found for email: " + email);
         }
+    }
+
+    // use when the request might come from any user (authenticated or not)
+    public Optional<Customer> getCustomer(HttpServletRequest request) throws CustomerNotFoundException {
+        String email = EmailUtils.getEmailFromAuthenticatedCustomer(request);
+        if (email == null) {
+            return Optional.empty();
+        }
+
+        return getCustomerByEmail(email);
+
     }
 }

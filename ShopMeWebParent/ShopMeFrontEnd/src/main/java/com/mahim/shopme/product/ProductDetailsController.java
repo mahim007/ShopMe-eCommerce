@@ -39,7 +39,7 @@ public class ProductDetailsController {
     @GetMapping("/{product_alias}")
     public String viewProductDetails(@PathVariable(name = "product_alias") String alias, HttpServletRequest request, Model model) {
         try {
-            Customer customer = customerService.getAuthenticatedCustomer(request);
+            var customerOpt = customerService.getCustomer(request);
             Product product = productService.getProduct(alias);
             List<Category> categoryParents = categoryService.getCategoryParents(product.getCategory());
             List<Review> reviews = reviewService.getReviewsByProductId(product.getId())
@@ -47,19 +47,29 @@ public class ProductDetailsController {
                     .limit(3)
                     .toList();
 
-            boolean reviewed = reviewService.didCustomerReviewProduct(customer, product.getId());
-            boolean canReview = reviewService.canCustomerReviewProduct(customer, product.getId());
+            if (customerOpt.isPresent()) {
+                var customer = customerOpt.get();
+                boolean reviewed = reviewService.didCustomerReviewProduct(customer, product.getId());
+                boolean canReview = reviewService.canCustomerReviewProduct(customer, product.getId());
+
+                model.addAttribute("reviewed", reviewed);
+                model.addAttribute("canReview", canReview);
+            } else {
+                model.addAttribute("reviewed", false);
+                model.addAttribute("canReview", false);
+            }
+
+
 
             model.addAttribute("pageTitle", product.getShortName());
             model.addAttribute("product", product);
             model.addAttribute("listCategoryParents", categoryParents);
             model.addAttribute("reviews", reviews);
-            model.addAttribute("reviewed", reviewed);
-            model.addAttribute("canReview", canReview);
+
 
             return "product/product_details";
         } catch (ProductNotFoundException | CustomerNotFoundException e) {
-            return "error/404";
+            return "error";
         }
     }
 }

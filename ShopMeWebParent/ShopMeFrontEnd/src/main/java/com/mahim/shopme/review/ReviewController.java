@@ -81,8 +81,13 @@ public class ReviewController {
             Product product = productService.getProduct(alias);
             Review review = new Review(customer, product);
 
+            boolean reviewed = reviewService.didCustomerReviewProduct(customer, product.getId());
+            boolean canReview = reviewService.canCustomerReviewProduct(customer, product.getId());
+
             model.addAttribute("pageTitle", "Write Product Review");
             model.addAttribute("review", review);
+            model.addAttribute("canReview", canReview);
+            model.addAttribute("reviewed", reviewed);
             return "review/review_form";
         } catch (CustomerNotFoundException e) {
             return "redirect:/login";
@@ -113,7 +118,7 @@ public class ReviewController {
                     ra.addFlashAttribute("exceptionMessage", "You can not review this product.");
                 }
             } else {
-                ra.addFlashAttribute("exceptionMessage", "You can not review this product.");
+                ra.addFlashAttribute("exceptionMessage", "You already reviewed this product.");
             }
         } catch (CustomerNotFoundException e) {
             return "redirect:/login";

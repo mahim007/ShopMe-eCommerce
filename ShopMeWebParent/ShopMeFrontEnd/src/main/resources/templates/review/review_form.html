@@ -14,43 +14,50 @@
                 <img th:src="@{${review.product.getMainImagePath()}}" width="200" class="img-fluid" />
                 <br>
                 <h3><span>[[${review.product.shortName}]]</span></h3>
+                <br>
+                <p th:if="${reviewed}" class="reviewed">You already reviewed this product</p>
+                <th:block th:if="${!reviewed && !canReview}">
+                    <p class="text-danger">You can not review this product because either you haven't purchased it or you didn't review it yet.</p>
+                </th:block>
             </div>
-            <form th:action="@{/reviews/save}" method="post" th:object="${review}">
-                <input type="hidden" name="productAlias" th:value="${review.product.alias}" />
-                <input type="hidden" name="customerId" th:value="${review.customer.id}" />
-                <input type="hidden" th:field="*{rating}" id="ratingInput"/>
-                <div class="row">
-                    <div class="col-sm-2"></div>
-                    <div class="col-sm-8">
-                        <div class="border border-secondary rounded p-3">
-                            <div class="row mb-3">
-                                <label class="col-form-label col-sm-3">Rating</label>
-                                <div class="col-sm-9">
-                                    <th:block th:replace="fragments/rating_fragment :: content"></th:block>
+            <th:block th:if="${!reviewed && canReview}">
+                <form th:action="@{/reviews/save}" method="post" th:object="${review}">
+                    <input type="hidden" name="productAlias" th:value="${review.product.alias}" />
+                    <input type="hidden" name="customerId" th:value="${review.customer.id}" />
+                    <input type="hidden" th:field="*{rating}" id="ratingInput"/>
+                    <div class="row">
+                        <div class="col-sm-2"></div>
+                        <div class="col-sm-8">
+                            <div class="border border-secondary rounded p-3">
+                                <div class="row mb-3">
+                                    <label class="col-form-label col-sm-3">Rating</label>
+                                    <div class="col-sm-9">
+                                        <input  type="text" th:field="*{rating}" class="product-rating-star" dir="ltr" data-size="md" data-step="1" />
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label class="col-form-label col-sm-3">Headline or Summary</label>
-                                <div class="col-sm-9">
-                                    <input class="form-control" type="text" th:field="*{headline}"
-                                           required minlength="2" maxlength="45" />
+                                <div class="row mb-3">
+                                    <label class="col-form-label col-sm-3">Headline or Summary</label>
+                                    <div class="col-sm-9">
+                                        <input class="form-control" type="text" th:field="*{headline}"
+                                               required minlength="2" maxlength="45" />
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label class="col-form-label col-sm-3">Write the details</label>
-                                <div class="col-sm-9">
+                                <div class="row mb-3">
+                                    <label class="col-form-label col-sm-3">Write the details</label>
+                                    <div class="col-sm-9">
                             <textarea class="form-control" type="text" th:field="*{comment}"
                                       required minlength="10" maxlength="300" rows="3" ></textarea>
+                                    </div>
+                                </div>
+                                <div class="text-center mb-3">
+                                    <input type="submit" value="Post this Review" class="btn btn-primary">
                                 </div>
                             </div>
-                            <div class="text-center mb-3">
-                                <input type="submit" value="Post this Review" class="btn btn-primary">
-                            </div>
                         </div>
+                        <div class="col-sm-2"></div>
                     </div>
-                    <div class="col-sm-2"></div>
-                </div>
-            </form>
+                </form>
+            </th:block>
         </div>
         <div>&nbsp;</div>
         <th:block th:replace="fragments/modal::shopmeModal"></th:block>
@@ -60,8 +67,13 @@
     const contextPath = "[[@{/}]]";
     const csrfHeaderName = "[[${_csrf.headerName}]]";
     const csrfHeaderValue = "[[${_csrf.token}]]";
+    $(document).ready(function () {
+        $(".product-rating-star").rating({
+            hoverOnClear: false,
+            theme: "krajee-svg",
+        });
+    });
 </script>
 <script type="text/javascript" th:src="@{/js/common_modal.js}"></script>
-<script type="text/javascript" th:src="@{/js/star_rating.js}"></script>
 </body>
 </html>
